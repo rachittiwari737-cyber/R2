@@ -1,0 +1,13 @@
+{
+  "name": "orderflow-web",
+  "version": "1.0.0",
+  "description": "Consumer web/BFF client calling OrderFlow API (rachittiwari737-cyber/gng) for PRIX Phase 4 cross-repo testing.",
+  "main": "src/client.js",
+  "scripts": {
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
