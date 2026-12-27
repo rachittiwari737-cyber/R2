@@ -37,9 +37,16 @@ function createConsumerRouter(client) {
   router.post('/orders/:id/cancel', ({ params, body }) => client.cancelOrder(params.id, body && body.reason));
   router.post('/billing/subscribe', ({ body }) => client.subscribe(body.plan, body.providerRef));
 
+  // Matched producer routes (updated for notes & exports)
+  router.post('/orders/:id/notes', ({ params, body }) => client.addOrderNote(params.id, body && body.note));
+  router.get('/orders/export', ({ query }) => client.exportOrdersCsv(query));
+
   // Intentional breaking contract mismatches against `gng`
   router.delete('/orders/:id', ({ params }) => client.cancelOrder(params.id, 'deleted_from_ui'));
-  router.get('/billing/invoices', () => client._request('GET', '/billing/invoices'));
+  router.get('/billing/invoices', ({ query }) => client.listInvoices(query));
+  router.post('/orders/:id/notes/pin', ({ params }) =>
+    client._request('POST', `/orders/${encodeURIComponent(params.id)}/notes/pin`),
+  );
 
   return router;
 }

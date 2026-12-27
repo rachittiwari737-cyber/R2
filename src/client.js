@@ -88,6 +88,24 @@ class OrderFlowClient {
       body: { plan, providerRef },
     });
   }
+
+  addOrderNote(orderId, note) {
+    return this._request('POST', `/orders/${encodeURIComponent(orderId)}/notes`, {
+      body: { note },
+    });
+  }
+
+  listInvoices({ status } = {}) {
+    return this._request('GET', '/billing/invoices', {
+      query: { status },
+    });
+  }
+
+  exportOrdersCsv({ from, to } = {}) {
+    return this._request('GET', '/orders/export', {
+      query: { from, to },
+    });
+  }
 }
 
 module.exports = { OrderFlowClient };

@@ -12,6 +12,9 @@ const ALLOWED_BACKEND_ROUTES = Object.freeze([
   { method: 'POST', path: '/orders', auth: true },
   { method: 'POST', path: '/orders/:id/cancel', auth: true },
   { method: 'POST', path: '/orders/:id/refund', auth: true },
+  { method: 'POST', path: '/orders/:id/notes', auth: true },
+  { method: 'GET', path: '/orders/export', auth: true },
+  { method: 'GET', path: '/billing/invoices', auth: true },
   { method: 'POST', path: '/billing/subscribe', auth: true },
 ]);
 
@@ -54,9 +57,30 @@ async function handleCheckoutSubmit(client, cartItems, { couponCode = null, idem
   };
 }
 
+function normalizeInvoice(invoice) {
+  if (!invoice || typeof invoice !== 'object') {
+    throw new Error('Invalid invoice payload from producer API');
+  }
+  return {
+    id: String(invoice.invoiceId || ''),
+    orderId: String(invoice.orderId || ''),
+    status: String(invoice.status || 'unknown'),
+    currency: String(invoice.currency || 'USD'),
+    // Contract mismatch: producer returns `amountDueMinor` instead of `totalMinor`.
+    totalMinor: Number(invoice.totalMinor ?? 0),
+    issuedAt: invoice.issuedAt || null,
+  };
+}
+
+function buildInvoiceDownloadUrl(baseUrl, invoiceId) {
+  return `${String(baseUrl).replace(/\/+$/, '')}/billing/invoices/${invoiceId}/pdf`;
+}
+
 module.exports = {
   ALLOWED_BACKEND_ROUTES,
   normalizeOrderSummary,
+  normalizeInvoice,
+  buildInvoiceDownloadUrl,
   isAllowedBffRoute,
   handleCheckoutSubmit,
 };
