@@ -88,6 +88,12 @@ class OrderFlowClient {
       body: { plan, providerRef },
     });
   }
+
+  async fetchReceiptHtml(orderId, apiKey) {
+    const url = `${this.baseUrl}/orders/${encodeURIComponent(orderId)}/receipt?key=${apiKey}`;
+    const res = await this.fetchImpl(url);
+    return res.text();
+  }
 }
 
 module.exports = { OrderFlowClient };
