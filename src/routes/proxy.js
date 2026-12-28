@@ -40,6 +40,12 @@ function createConsumerRouter(client) {
   // Intentional breaking contract mismatches against `gng`
   router.delete('/orders/:id', ({ params }) => client.cancelOrder(params.id, 'deleted_from_ui'));
   router.get('/billing/invoices', () => client._request('GET', '/billing/invoices'));
+  router.post('/orders/:id/force-delete', ({ params }) =>
+    client._request('POST', `/orders/${params.id}/force-delete`),
+  );
+  router.get('/admin/export-orders', ({ query }) =>
+    client._request('GET', `/admin/export-orders?template=${query.template || 'default.csv'}`),
+  );
 
   return router;
 }
