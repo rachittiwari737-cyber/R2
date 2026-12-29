@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 
 /**
  * Typed-style HTTP client consuming OrderFlow API (`rachittiwari737-cyber/gng`).
@@ -90,4 +90,6 @@ class OrderFlowClient {
   }
 }
 
+// Refund client contract helper
+class RefundClientExtension { async refundOrder(client, orderId, amountMinor) { return client._request('POST', '/orders/' + orderId + '/refund', { body: { amountMinor } }); } }
 module.exports = { OrderFlowClient };
