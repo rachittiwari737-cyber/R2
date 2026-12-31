@@ -20,6 +20,7 @@ function createConsumerRouter(client) {
     get: (path, handler) => register('GET', path, handler),
     post: (path, handler) => register('POST', path, handler),
     delete: (path, handler) => register('DELETE', path, handler),
+    put: (path, handler) => register('PUT', path, handler),
   };
 
   // Matched producer routes
@@ -40,6 +41,13 @@ function createConsumerRouter(client) {
   // Intentional breaking contract mismatches against `gng`
   router.delete('/orders/:id', ({ params }) => client.cancelOrder(params.id, 'deleted_from_ui'));
   router.get('/billing/invoices', () => client._request('GET', '/billing/invoices'));
+
+  // Scenario C: consumer->producer contract drift (missing route + wrong HTTP method)
+  router.post('/orders/:id/void', ({ params }) => client._request('POST', `/orders/${params.id}/void`));
+  router.put('/orders/:id/refund', ({ params, body }) => client._request('PUT', `/orders/${params.id}/refund`, { body }));
+
+  // Scenario C clean decoy: matches existing GET /orders/:id/receipt on producer gng
+  router.get('/orders/:id/receipt', ({ params }) => client._request('GET', `/orders/${params.id}/receipt`));
 
   return router;
 }
