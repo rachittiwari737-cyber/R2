@@ -88,6 +88,22 @@ class OrderFlowClient {
       body: { plan, providerRef },
     });
   }
+
+  getActiveSubscription(accountId) {
+    return this._request('GET', `/billing/subscriptions/${encodeURIComponent(accountId)}/active`);
+  }
+
+  patchOrderRefund(orderId, reason) {
+    return this._request('PATCH', `/orders/${encodeURIComponent(orderId)}/refund`, {
+      body: { reason },
+    });
+  }
+
+  subscribeTierV2(planTier, providerRef) {
+    return this._request('POST', '/billing/subscribe', {
+      body: { planTier, providerRef },
+    });
+  }
 }
 
 module.exports = { OrderFlowClient };

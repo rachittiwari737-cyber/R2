@@ -41,6 +41,11 @@ function createConsumerRouter(client) {
   router.delete('/orders/:id', ({ params }) => client.cancelOrder(params.id, 'deleted_from_ui'));
   router.get('/billing/invoices', () => client._request('GET', '/billing/invoices'));
 
+  // Round 5 Scenario C fresh consumer drift routes
+  router.get('/billing/subscriptions/:id/active', ({ params }) => client.getActiveSubscription(params.id));
+  router.patch('/orders/:id/refund', ({ params, body }) => client.patchOrderRefund(params.id, body && body.reason));
+  router.post('/billing/subscribe-v2', ({ body }) => client.subscribeTierV2(body.planTier, body.providerRef));
+
   return router;
 }
 
